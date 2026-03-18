@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momentum Hub — Ecosistema Digital</title>
+  <meta name="description" content="Momentum Hub. Un ecosistema de productos digitales diseñados para transformar cómo vives, entrenas y creces." />
+  <meta property="og:title" content="Momentum Hub" />
+  <meta property="og:description" content="Productos digitales con propósito. MADM, Arithmos, TheSpot y más." />
+  <meta property="og:url" content="https://momentumhub.cloud" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── RESET & TOKENS ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #0a0a0a;
+      --ink-2:     #141414;
+      --ink-3:     #1e1e1e;
+      --surface:   #f5f2ed;
+      --gold:      #c8a96e;
+      --gold-dim:  #8a7048;
+      --gold-pale: #e8dcc8;
+      --cream:     #faf8f4;
+      --muted:     #6b6560;
+      --line:      rgba(200,169,110,0.2);
+      --font-disp: 'Playfair Display', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--surface);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CUSTOM CURSOR ──────────────────────────────────────────── */
+    .cursor {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      pointer-events: none;
+    }
+    .cursor__dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold);
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, opacity 0.2s;
+    }
+    .cursor__ring {
+      position: absolute; top: 0; left: 0;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(200,169,110,0.5);
+      transform: translate(-50%, -50%);
+      transition: transform 0.35s cubic-bezier(.17,.67,.35,1), width 0.3s, height 0.3s, border-color 0.3s;
+    }
+    .cursor.hover .cursor__ring {
+      width: 54px; height: 54px;
+      border-color: var(--gold);
+    }
+    .cursor.hover .cursor__dot { transform: translate(-50%,-50%) scale(1.5); }
+    @media (pointer: coarse) { .cursor { display: none; } body { cursor: auto; } }
+
+    /* ─── GRAIN OVERLAY ──────────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9998;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+    }
+
+    /* ─── NAV ────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.5rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.4s, backdrop-filter 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav__logo {
+      font-family: var(--font-disp);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--surface);
+      text-decoration: none;
+    }
+    .nav__logo span { color: var(--gold); }
+    .nav__links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav__links a {
+      font-size: 0.78rem; font-weight: 400;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav__links a:hover { color: var(--gold); }
+    .nav__cta {
+      font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.6rem 1.4rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav__cta:hover { background: var(--gold); color: var(--ink); }
+    @media (max-width: 768px) {
+      nav { padding: 1.25rem 1.5rem; }
+      .nav__links, .nav__cta { display: none; }
+    }
+
+    /* ─── HERO ───────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      padding: 0 3rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero__bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 30%, rgba(200,169,110,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 20% 80%, rgba(200,169,110,0.04) 0%, transparent 60%);
+    }
+    .hero__lines {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(90deg, rgba(200,169,110,0.04) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(200,169,110,0.04) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+    .hero__content {
+      position: relative; z-index: 1;
+      grid-column: 1 / 2;
+      padding-bottom: 2rem;
+    }
+    .hero__eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2rem;
+      display: flex; align-items: center; gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s ease forwards;
+    }
+    .hero__eyebrow::before {
+      content: '';
+      width: 40px; height: 1px;
+      background: var(--gold);
+    }
+    .hero__title {
+      font-family: var(--font-disp);
+      font-size: clamp(3.5rem, 6vw, 6.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s ease forwards;
+    }
+    .hero__title em {
+      font-style: italic;
+      color: var(--gold);
+      display: block;
+    }
+    .hero__sub {
+      font-size: 1rem; font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 420px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s ease forwards;
+    }
+    .hero__actions {
+      display: flex; gap: 1.5rem; align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.9s ease forwards;
+    }
+    .btn-primary {
+      padding: 0.9rem 2.2rem;
+      background: var(--gold);
+      color: var(--ink);
+      font-size: 0.8rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: inline-block;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(200,169,110,0.35);
+    }
+    .btn-ghost {
+      font-size: 0.8rem; font-weight: 400;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      display: flex; align-items: center; gap: 0.75rem;
+      transition: color 0.2s;
+    }
+    .btn-ghost::after {
+      content: '↓';
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+    .btn-ghost:hover { color: var(--surface); }
+    .btn-ghost:hover::after { transform: translateY(3px); }
+
+    /* Hero right — decorative counter */
+    .hero__stat-block {
+      position: relative; z-index: 1;
+      grid-column: 2 / 3;
+      display: flex; flex-direction: column;
+      align-items: flex-end; justify-content: flex-end;
+      padding-bottom: 2rem; gap: 2rem;
+      opacity: 0;
+      animation: fadeLeft 1s 1s ease forwards;
+    }
+    .hero__stat {
+      text-align: right;
+    }
+    .hero__stat-number {
+      font-family: var(--font-disp);
+      font-size: 3.5rem; font-weight: 900;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,169,110,0.4);
+    }
+    .hero__stat-label {
+      font-size: 0.7rem; font-weight: 400;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+    .hero__scroll-indicator {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s 1.5s ease forwards;
+    }
+    .hero__scroll-indicator span {
+      font-family: var(--font-mono);
+      font-size: 0.62rem; letter-spacing: 0.2em;
+      color: var(--gold-dim);
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollDrop 1.8s 1.5s ease-in-out infinite;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 6rem 1.5rem 3rem;
+        align-items: center;
+      }
+      .hero__stat-block { display: none; }
+    }
+
+    /* ─── MARQUEE ────────────────────────────────────────────────── */
+    .marquee-section {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 1rem 0;
+      overflow: hidden;
+      background: rgba(200,169,110,0.03);
+    }
+    .marquee-track {
+      display: flex; gap: 3rem;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 3rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold-dim);
+    }
+    .marquee-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--gold); flex-shrink: 0;
+    }
+
+    /* ─── PRODUCTS SECTION ───────────────────────────────────────── */
+    .section { padding: 7rem 3rem; }
+    .section--alt { background: var(--ink-2); }
+
+    .section__header {
+      display: flex; align-items: flex-end;
+      justify-content: space-between; margin-bottom: 5rem;
+    }
+    .section__eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .section__title {
+      font-family: var(--font-disp);
+      font-size: clamp(2rem, 3.5vw, 3.2rem);
+      font-weight: 700; line-height: 1.1;
+    }
+    .section__title em { font-style: italic; color: var(--gold); }
+    .section__count {
+      font-family: var(--font-disp);
+      font-size: 5rem; font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--line);
+      line-height: 1; align-self: flex-start;
+    }
+
+    /* Product cards grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5px;
+    }
+    .product-card {
+      position: relative; overflow: hidden;
+      background: var(--ink-3);
+      padding: 3rem;
+      transition: background 0.4s;
+      text-decoration: none; color: inherit;
+      display: block;
+    }
+    .product-card:nth-child(1) { grid-column: span 7; grid-row: span 1; }
+    .product-card:nth-child(2) { grid-column: span 5; grid-row: span 1; }
+    .product-card:nth-child(3) { grid-column: span 4; grid-row: span 1; }
+    .product-card:nth-child(4) { grid-column: span 4; grid-row: span 1; }
+    .product-card:nth-child(5) { grid-column: span 4; grid-row: span 1; }
+
+    .product-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at var(--mx, 50%) var(--my, 50%), rgba(200,169,110,0.08) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+    .product-card:hover { background: #1a1a1a; }
+    .product-card:hover::before { opacity: 1; }
+
+    .product-card__number {
+      font-family: var(--font-mono);
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      color: var(--gold-dim); margin-bottom: 2.5rem;
+    }
+    .product-card__icon {
+      width: 48px; height: 48px;
+      border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 2rem;
+      font-size: 1.3rem;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .product-card:hover .product-card__icon {
+      border-color: var(--gold);
+      transform: rotate(5deg) scale(1.05);
+    }
+    .product-card__title {
+      font-family: var(--font-disp);
+      font-size: clamp(1.5rem, 2.2vw, 2rem);
+      font-weight: 700; margin-bottom: 0.75rem;
+      line-height: 1.1;
+    }
+    .product-card__tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .product-card__desc {
+      font-size: 0.9rem; font-weight: 300;
+      color: var(--muted); line-height: 1.7;
+      max-width: 380px;
+    }
+    .product-card__arrow {
+      position: absolute; bottom: 2.5rem; right: 2.5rem;
+      width: 40px; height: 40px;
+      border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--gold-dim);
+      transition: border-color 0.3s, color 0.3s, transform 0.3s;
+    }
+    .product-card:hover .product-card__arrow {
+      border-color: var(--gold); color: var(--gold);
+      transform: translate(3px, -3px);
+    }
+    .product-card__status {
+      position: absolute; top: 2.5rem; right: 2.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.6rem; letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid currentColor;
+    }
+    .product-card__status--live { color: #6fcf97; }
+    .product-card__status--soon { color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .products-grid { grid-template-columns: 1fr; gap: 1px; }
+      .product-card:nth-child(n) { grid-column: span 1; }
+      .section { padding: 5rem 1.5rem; }
+      .section__header { flex-direction: column; align-items: flex-start; gap: 1rem; margin-bottom: 3rem; }
+    }
+
+    /* ─── PHILOSOPHY SECTION ─────────────────────────────────────── */
+    .philosophy {
+      padding: 8rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 6rem;
+      align-items: center;
+      border-top: 1px solid var(--line);
+    }
+    .philosophy__left { position: relative; }
+    .philosophy__big-letter {
+      font-family: var(--font-disp);
+      font-size: 18rem; font-weight: 900; line-height: 0.85;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,169,110,0.12);
+      user-select: none; pointer-events: none;
+      position: absolute; top: -4rem; left: -2rem;
+    }
+    .philosophy__label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.5rem; position: relative;
+    }
+    .philosophy__mini-title {
+      font-family: var(--font-disp);
+      font-size: 1.4rem; font-weight: 700; position: relative;
+    }
+    .philosophy__right {}
+    .philosophy__quote {
+      font-family: var(--font-disp);
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      font-weight: 700; line-height: 1.25;
+      margin-bottom: 3rem;
+    }
+    .philosophy__quote em { font-style: italic; color: var(--gold); }
+    .philosophy__body {
+      font-size: 0.95rem; font-weight: 300;
+      color: var(--muted); line-height: 1.9;
+      max-width: 560px; margin-bottom: 3rem;
+    }
+    .philosophy__pillars {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      border-top: 1px solid var(--line);
+      padding-top: 2.5rem;
+    }
+    .pillar__number {
+      font-family: var(--font-disp);
+      font-size: 2rem; font-weight: 900;
+      color: transparent; -webkit-text-stroke: 1px var(--gold-dim);
+      margin-bottom: 0.75rem;
+    }
+    .pillar__title {
+      font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 0.05em; margin-bottom: 0.5rem;
+    }
+    .pillar__desc {
+      font-size: 0.8rem; font-weight: 300;
+      color: var(--muted); line-height: 1.6;
+    }
+    @media (max-width: 900px) {
+      .philosophy { grid-template-columns: 1fr; gap: 3rem; padding: 5rem 1.5rem; }
+      .philosophy__big-letter { display: none; }
+      .philosophy__pillars { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+
+    /* ─── ECOSYSTEM MAP ──────────────────────────────────────────── */
+    .ecosystem {
+      padding: 7rem 3rem;
+      background: var(--ink-2);
+      border-top: 1px solid var(--line);
+    }
+    .ecosystem__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      margin-top: 4rem;
+      background: var(--line);
+    }
+    .eco-item {
+      background: var(--ink-2);
+      padding: 2.5rem;
+      transition: background 0.3s;
+    }
+    .eco-item:hover { background: var(--ink-3); }
+    .eco-item__domain {
+      font-family: var(--font-mono);
+      font-size: 0.7rem; color: var(--gold);
+      letter-spacing: 0.1em; margin-bottom: 1.5rem;
+    }
+    .eco-item__name {
+      font-family: var(--font-disp);
+      font-size: 1.3rem; font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .eco-item__role {
+      font-size: 0.8rem; font-weight: 300;
+      color: var(--muted); line-height: 1.6;
+    }
+    .eco-item__dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      margin-bottom: 1.5rem;
+    }
+    .eco-item__dot--live { background: #6fcf97; box-shadow: 0 0 8px rgba(111,207,151,0.5); }
+    .eco-item__dot--soon { background: var(--gold-dim); }
+    @media (max-width: 900px) {
+      .ecosystem { padding: 5rem 1.5rem; }
+      .ecosystem__grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .ecosystem__grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── CTA SECTION ────────────────────────────────────────────── */
+    .cta-section {
+      padding: 8rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+    }
+    .cta-section__bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(200,169,110,0.07) 0%, transparent 70%);
+    }
+    .cta-section__title {
+      font-family: var(--font-disp);
+      font-size: clamp(2.5rem, 5vw, 5rem);
+      font-weight: 900; line-height: 1;
+      margin-bottom: 2rem; position: relative;
+    }
+    .cta-section__title em { font-style: italic; color: var(--gold); display: block; }
+    .cta-section__sub {
+      font-size: 1rem; font-weight: 300;
+      color: var(--muted); margin-bottom: 3rem;
+      position: relative;
+    }
+    .cta-section__actions {
+      display: flex; gap: 1.5rem;
+      align-items: center; justify-content: center;
+      position: relative;
+    }
+    @media (max-width: 480px) {
+      .cta-section { padding: 5rem 1.5rem; }
+      .cta-section__actions { flex-direction: column; }
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 3rem;
+      display: flex; align-items: center;
+      justify-content: space-between;
+    }
+    .footer__logo {
+      font-family: var(--font-disp);
+      font-size: 0.95rem; font-weight: 700;
+      color: var(--surface); text-decoration: none;
+    }
+    .footer__logo span { color: var(--gold); }
+    .footer__copy {
+      font-family: var(--font-mono);
+      font-size: 0.65rem; letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .footer__links { display: flex; gap: 2rem; }
+    .footer__links a {
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .footer__links a:hover { color: var(--gold); }
+    @media (max-width: 768px) {
+      footer { flex-direction: column; gap: 1.5rem; text-align: center; padding: 2.5rem 1.5rem; }
+      .footer__links { gap: 1.5rem; }
+    }
+
+    /* ─── SCROLL REVEAL ──────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── KEYFRAMES ──────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translateX(32px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes scrollDrop {
+      0%   { opacity: 0; transform: scaleY(0); transform-origin: top; }
+      40%  { opacity: 1; transform: scaleY(1); }
+      70%  { opacity: 1; }
+      100% { opacity: 0; transform: scaleY(1); transform-origin: bottom; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── CURSOR ───────────────────────────────────────────────────── -->
+  <div class="cursor" id="cursor">
+    <div class="cursor__ring" id="cursorRing"></div>
+    <div class="cursor__dot" id="cursorDot"></div>
+  </div>
+
+  <!-- ── NAV ──────────────────────────────────────────────────────── -->
+  <nav id="nav">
+    <a href="/" class="nav__logo">Momentum<span>Hub</span></a>
+    <ul class="nav__links">
+      <li><a href="#productos">Productos</a></li>
+      <li><a href="#filosofia">Filosofía</a></li>
+      <li><a href="#ecosistema">Ecosistema</a></li>
+    </ul>
+    <a href="#productos" class="nav__cta">Explorar</a>
+  </nav>
+
+  <!-- ── HERO ─────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero__bg"></div>
+    <div class="hero__lines"></div>
+
+    <div class="hero__content">
+      <div class="hero__eyebrow">Ecosistema Digital</div>
+      <h1 class="hero__title">
+        Diseñado<br>para el<br><em>Momentum</em>
+      </h1>
+      <p class="hero__sub">
+        Un ecosistema de productos digitales construido con propósito. Herramientas que transforman cómo te desarrollas, te conoces y avanzas.
+      </p>
+      <div class="hero__actions">
+        <a href="#productos" class="btn-primary">Ver Productos</a>
+        <a href="#ecosistema" class="btn-ghost">El Ecosistema</a>
+      </div>
+    </div>
+
+    <div class="hero__stat-block">
+      <div class="hero__stat">
+        <div class="hero__stat-number">04</div>
+        <div class="hero__stat-label">Productos Activos</div>
+      </div>
+      <div class="hero__stat">
+        <div class="hero__stat-number">01</div>
+        <div class="hero__stat-label">Dominio Unificado</div>
+      </div>
+      <div class="hero__stat">
+        <div class="hero__stat-number">∞</div>
+        <div class="hero__stat-label">Posibilidades</div>
+      </div>
+    </div>
+
+    <div class="hero__scroll-indicator">
+      <span>scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ── MARQUEE ───────────────────────────────────────────────────── -->
+  <div class="marquee-section" aria-hidden="true">
+    <div class="marquee-track">
+      <!-- duplicado para loop infinito -->
+      <span class="marquee-item"><span class="marquee-dot"></span>MADM</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Arithmos</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>TheSpot</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Momentum Hub</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Entrepreneurship</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>momentumhub.cloud</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>MADM</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Arithmos</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>TheSpot</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Momentum Hub</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Entrepreneurship</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>momentumhub.cloud</span>
+    </div>
+  </div>
+
+  <!-- ── PRODUCTS ─────────────────────────────────────────────────── -->
+  <section class="section" id="productos">
+    <div class="section__header reveal">
+      <div>
+        <div class="section__eyebrow">Productos</div>
+        <h2 class="section__title">El ecosistema<br><em>en acción</em></h2>
+      </div>
+      <div class="section__count">04</div>
+    </div>
+
+    <div class="products-grid">
+
+      <a href="https://madm.momentumhub.cloud" class="product-card reveal" data-delay="0">
+        <div class="product-card__number">001</div>
+        <div class="product-card__status product-card__status--live">Live</div>
+        <div class="product-card__icon">🧭</div>
+        <h3 class="product-card__title">MADM</h3>
+        <div class="product-card__tag">Coaching · Desarrollo · Mindfulness</div>
+        <p class="product-card__desc">
+          La plataforma de coaching que combina desarrollo personal con inteligencia artificial. Guía, recursos y acompañamiento para construir la mejor versión de ti.
+        </p>
+        <div class="product-card__arrow">↗</div>
+      </a>
+
+      <a href="https://app.madm.momentumhub.cloud" class="product-card reveal" data-delay="100">
+        <div class="product-card__number">002</div>
+        <div class="product-card__status product-card__status--live">App</div>
+        <div class="product-card__icon">⚡</div>
+        <h3 class="product-card__title">MADM App</h3>
+        <div class="product-card__tag">Aplicación · Sesiones · Progreso</div>
+        <p class="product-card__desc">
+          La experiencia interactiva de MADM. Lleva tu proceso de coaching en el bolsillo.
+        </p>
+        <div class="product-card__arrow">↗</div>
+      </a>
+
+      <a href="https://arithmos.momentumhub.cloud" class="product-card reveal" data-delay="200">
+        <div class="product-card__number">003</div>
+        <div class="product-card__status product-card__status--live">Live</div>
+        <div class="product-card__icon">🔢</div>
+        <h3 class="product-card__title">Arithmos</h3>
+        <div class="product-card__tag">Numerología · Autoconocimiento</div>
+        <p class="product-card__desc">
+          Descifra los patrones numéricos que moldean tu vida. Una herramienta de numerología profunda para el autoconocimiento.
+        </p>
+        <div class="product-card__arrow">↗</div>
+      </a>
+
+      <a href="https://thespot.momentumhub.cloud" class="product-card reveal" data-delay="300">
+        <div class="product-card__number">004</div>
+        <div class="product-card__status product-card__status--live">Live</div>
+        <div class="product-card__icon">📍</div>
+        <h3 class="product-card__title">TheSpot</h3>
+        <div class="product-card__tag">Comunidad · Espacio · Conexión</div>
+        <p class="product-card__desc">
+          El espacio donde converge la comunidad. Un lugar diseñado para conectar, aprender y crecer juntos.
+        </p>
+        <div class="product-card__arrow">↗</div>
+      </a>
+
+      <a href="#" class="product-card reveal" data-delay="400" style="opacity: 0.5; pointer-events: none;">
+        <div class="product-card__number">005</div>
+        <div class="product-card__status product-card__status--soon">Próximamente</div>
+        <div class="product-card__icon">🚀</div>
+        <h3 class="product-card__title">Entrepreneurship</h3>
+        <div class="product-card__tag">Negocios · Estrategia · Escala</div>
+        <p class="product-card__desc">
+          El siguiente producto del ecosistema. Diseñado para emprendedores que quieren construir con propósito e impacto.
+        </p>
+        <div class="product-card__arrow">↗</div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ── PHILOSOPHY ────────────────────────────────────────────────── -->
+  <section class="philosophy" id="filosofia">
+    <div class="philosophy__left">
+      <div class="philosophy__big-letter">M</div>
+      <div class="philosophy__label reveal">Filosofía</div>
+      <div class="philosophy__mini-title reveal">Momentum<br>como principio</div>
+    </div>
+    <div class="philosophy__right">
+      <blockquote class="philosophy__quote reveal">
+        "No construimos herramientas.<br>
+        Construimos <em>palancas</em><br>
+        para quienes ya se mueven."
+      </blockquote>
+      <p class="philosophy__body reveal">
+        Momentum Hub no es un portafolio de apps. Es una filosofía materializada en productos digitales. Cada herramienta está diseñada para amplificar el potencial de las personas que ya eligieron avanzar — que ya decidieron que el status quo no es suficiente.
+      </p>
+      <div class="philosophy__pillars reveal">
+        <div>
+          <div class="pillar__number">01</div>
+          <div class="pillar__title">Propósito primero</div>
+          <p class="pillar__desc">Cada producto resuelve un problema real con intención clara.</p>
+        </div>
+        <div>
+          <div class="pillar__number">02</div>
+          <div class="pillar__title">Diseño con integridad</div>
+          <p class="pillar__desc">La forma sigue a la función. La experiencia es el producto.</p>
+        </div>
+        <div>
+          <div class="pillar__number">03</div>
+          <div class="pillar__title">Ecosistema, no silos</div>
+          <p class="pillar__desc">Los productos se potencian mutuamente. El todo supera a las partes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ECOSYSTEM MAP ─────────────────────────────────────────────── -->
+  <section class="ecosystem" id="ecosistema">
+    <div class="section__header reveal">
+      <div>
+        <div class="section__eyebrow">Infraestructura</div>
+        <h2 class="section__title">Un solo dominio.<br><em>Múltiples mundos.</em></h2>
+      </div>
+    </div>
+
+    <div class="ecosystem__grid">
+      <div class="eco-item reveal">
+        <div class="eco-item__dot eco-item__dot--live"></div>
+        <div class="eco-item__domain">momentumhub.cloud</div>
+        <div class="eco-item__name">Hub Central</div>
+        <p class="eco-item__role">Portal de acceso a todo el ecosistema. Identidad unificada de la marca.</p>
+      </div>
+      <div class="eco-item reveal" style="transition-delay: 0.1s">
+        <div class="eco-item__dot eco-item__dot--live"></div>
+        <div class="eco-item__domain">madm.momentumhub.cloud</div>
+        <div class="eco-item__name">MADM Web</div>
+        <p class="eco-item__role">Sitio institucional y landing page del producto de coaching.</p>
+      </div>
+      <div class="eco-item reveal" style="transition-delay: 0.2s">
+        <div class="eco-item__dot eco-item__dot--live"></div>
+        <div class="eco-item__domain">app.madm.momentumhub.cloud</div>
+        <div class="eco-item__name">MADM App</div>
+        <p class="eco-item__role">Aplicación interactiva del proceso de coaching personalizado.</p>
+      </div>
+      <div class="eco-item reveal" style="transition-delay: 0.3s">
+        <div class="eco-item__dot eco-item__dot--live"></div>
+        <div class="eco-item__domain">arithmos.momentumhub.cloud</div>
+        <div class="eco-item__name">Arithmos</div>
+        <p class="eco-item__role">App de numerología y autoconocimiento basada en patrones.</p>
+      </div>
+      <div class="eco-item reveal" style="transition-delay: 0.4s">
+        <div class="eco-item__dot eco-item__dot--live"></div>
+        <div class="eco-item__domain">thespot.momentumhub.cloud</div>
+        <div class="eco-item__name">TheSpot</div>
+        <p class="eco-item__role">Espacio comunitario de conexión, aprendizaje y crecimiento.</p>
+      </div>
+      <div class="eco-item reveal" style="transition-delay: 0.5s">
+        <div class="eco-item__dot eco-item__dot--soon"></div>
+        <div class="eco-item__domain">automation.momentumhub.cloud</div>
+        <div class="eco-item__name">Automation</div>
+        <p class="eco-item__role">Motor de automatización y workflows internos del ecosistema.</p>
+      </div>
+      <div class="eco-item reveal" style="transition-delay: 0.6s">
+        <div class="eco-item__dot eco-item__dot--soon"></div>
+        <div class="eco-item__domain">ai.momentumhub.cloud</div>
+        <div class="eco-item__name">AI Gateway</div>
+        <p class="eco-item__role">Capa de inteligencia artificial que potencia todos los productos.</p>
+      </div>
+      <div class="eco-item reveal" style="transition-delay: 0.7s">
+        <div class="eco-item__dot eco-item__dot--soon"></div>
+        <div class="eco-item__domain">entrepreneurship.momentumhub.cloud</div>
+        <div class="eco-item__name">Entrepreneurship</div>
+        <p class="eco-item__role">Próximo producto del ecosistema. Estrategia y escala para fundadores.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ───────────────────────────────────────────────────────── -->
+  <section class="cta-section">
+    <div class="cta-section__bg"></div>
+    <h2 class="cta-section__title reveal">
+      Elige tu<br><em>próximo paso</em>
+    </h2>
+    <p class="cta-section__sub reveal">El ecosistema está listo. ¿Tú lo estás?</p>
+    <div class="cta-section__actions reveal">
+      <a href="https://madm.momentumhub.cloud" class="btn-primary">Ir a MADM</a>
+      <a href="https://arithmos.momentumhub.cloud" class="btn-primary" style="background: transparent; border: 1px solid var(--gold); color: var(--gold);">Explorar Arithmos</a>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ────────────────────────────────────────────────────── -->
+  <footer>
+    <a href="/" class="footer__logo">Momentum<span>Hub</span></a>
+    <p class="footer__copy">© 2025 MomentumHub. Todos los derechos reservados.</p>
+    <div class="footer__links">
+      <a href="https://madm.momentumhub.cloud">MADM</a>
+      <a href="https://arithmos.momentumhub.cloud">Arithmos</a>
+      <a href="https://thespot.momentumhub.cloud">TheSpot</a>
+    </div>
+  </footer>
+
+  <script>
+    // ── CURSOR ──────────────────────────────────────────────────────
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    const dot    = document.getElementById('cursorDot');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px';
+      dot.style.top  = my + 'px';
+    });
+    function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    document.querySelectorAll('a, button, .product-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    // ── PRODUCT CARD magnetic gradient ─────────────────────────────
+    document.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top)  / r.height * 100) + '%');
+      });
+    });
+
+    // ── SCROLL NAV ──────────────────────────────────────────────────
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    // ── SCROLL REVEAL ───────────────────────────────────────────────
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.dataset.delay || 0;
+          setTimeout(() => entry.target.classList.add('visible'), parseInt(delay));
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(el => revealObs.observe(el));
+  </script>
+</body>
+</html>

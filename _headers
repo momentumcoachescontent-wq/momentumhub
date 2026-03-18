@@ -1,0 +1,16 @@
+# Cloudflare Pages configuration
+# Este archivo configura el comportamiento de Cloudflare Pages para momentumhub.cloud
+
+[[redirects]]
+  from = "https://www.momentumhub.cloud/*"
+  to   = "https://momentumhub.cloud/:splat"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-XSS-Protection = "1; mode=block"
